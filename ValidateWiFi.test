@@ -1,0 +1,19 @@
+{
+ NAME "Canon Studio · $media / $mode"
+ OPERATION Validate-Job
+ GROUP operation-attributes-tag
+ ATTR charset attributes-charset utf-8
+ ATTR language attributes-natural-language es
+ ATTR uri printer-uri $uri
+ ATTR name requesting-user-name $user
+ ATTR mimeMediaType document-format image/pwg-raster
+ ATTR boolean ipp-attribute-fidelity true
+ GROUP job-attributes-tag
+ ATTR integer copies 1
+ ATTR keyword media $media
+ ATTR keyword media-type $paper
+ ATTR keyword print-color-mode $mode
+ ATTR resolution printer-resolution 600dpi
+ ATTR enum print-quality $quality
+ STATUS successful-ok
+}

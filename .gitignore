@@ -1,0 +1,17 @@
+.DS_Store
+*.app/
+*.ppd
+*.pdf
+*.log
+*.zip
+*.pkg
+*.dmg
+__pycache__/
+.build/
+check
+.env*
+printer.local*
+registro.json
+*.pem
+*.p12
+/PruebaMargenes/
