@@ -1,6 +1,7 @@
 #!/bin/zsh
 set -eu
 cd "${0:A:h}"
+./AirScan/build.sh
 app="Canon Studio.app/Contents"
 mkdir -p "$app/MacOS" "$app/Resources"
 swiftc -module-cache-path "$TMPDIR/CanonStudioCache" Core.swift PageRenderer.swift Preview.swift ScanEngine.swift ScanPanel.swift Studio.swift -o "$app/MacOS/CanonStudio"

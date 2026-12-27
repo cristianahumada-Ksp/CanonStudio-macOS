@@ -61,7 +61,7 @@ def cmd_read_image(block_size_64k=0x20):
 
 def a4_params(dpi, grayscale=False):
     letter = "letter" in sys.argv
-    width = int((215.9 if letter else 210.0) / 25.4 * dpi)
+    width = int((215.9 if letter or "platen" in sys.argv else 210.0) / 25.4 * dpi)
     height = int((279.4 if letter else 297.0) / 25.4 * dpi)
     width = (width + 31) & ~31
 

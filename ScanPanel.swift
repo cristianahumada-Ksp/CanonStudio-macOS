@@ -73,6 +73,17 @@ struct ScanPanel:View {
                 Spacer()
                 Label(connected ? "Wi-Fi conectado":"Sin conexión",systemImage:connected ? "wifi":"wifi.slash").foregroundStyle(connected ? accent : .orange)
             }
+            HStack {
+                Button {
+                    let url = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("Canon AirScan.app")
+                    NSWorkspace.shared.openApplication(at:url,configuration:.init()){_,err in
+                        DispatchQueue.main.async {
+                            model.note = err == nil ? "Busca Canon G3110 - Canon Studio en Captura de Imagen o Vista Previa." : "Mantén Canon AirScan junto a Canon Studio en la misma carpeta."
+                        }
+                    }
+                } label:{Label("Activar para otras apps",systemImage:"macwindow")}
+                Text("Solo en este Mac. Para salir, usa el ícono del escáner en la barra de menús.").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
+            }
             Text("Coloca el original boca abajo, alinéalo con la esquina marcada del cristal y cierra la tapa.").foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
             Divider()
             HStack(alignment:.top,spacing:18){
