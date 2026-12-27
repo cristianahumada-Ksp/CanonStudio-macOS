@@ -1,23 +1,21 @@
-# Canon G3110 Wi-Fi · Papeles
+# Canon G3110 Wi-Fi · Papeles IPP
 
-## Cómo elegir el papel
+Esta cola combina los 16 tipos de papel de Gutenprint 5.3.5 con la conexión IPP de la Canon. Funciona desde el cuadro de impresión de macOS con Canon Studio cerrado.
 
-1. Pulsa ⌘P en una aplicación que use el cuadro de impresión de macOS. Si tiene una ventana propia, elige la opción de imprimir con el diálogo del sistema.
-2. En Impresora selecciona **Canon G3110 Wi-Fi · Papeles**. La cola Wi-Fi predeterminada conserva su configuración original.
-3. Elige el tamaño de la hoja en **Tamaño del papel**. Abre **Opciones** y pulsa el botón de información ⓘ junto a **Características**.
-4. En **General**, selecciona **Tipo de papel**. Pulsa **OK**. Comprueba que el papel cargado corresponde a la selección antes de imprimir.
+## Instalación
 
-Si utilizas con frecuencia un papel, puedes guardar la combinación desde Preconfiguraciones en el cuadro de impresión. Los perfiles internos de Canon Studio son independientes.
+1. Instala Gutenprint 5.3.5 y configura `printer.local` en la raíz según la [guía del proyecto](../README.md).
+2. Desde la raíz, ejecuta `zsh Driver/instalar.sh`. Para elegir esta cola como predeterminada del Mac y de tu usuario, ejecuta `zsh Driver/instalar.sh --predeterminada`. macOS puede solicitar permisos de administración.
+3. En la aplicación donde quieras imprimir pulsa ⌘P y elige **Canon G3110 Wi-Fi · Papeles IPP**. Selecciona el tamaño y abre **Opciones → Características → General → Tipo de papel**. Guarda una preconfiguración si utilizas ese papel a menudo.
 
-## Qué se instaló
+El instalador crea una cola local privada llamada `Canon_Studio_G3110_IPP` y reutiliza la versión inicial `Canon_Studio_G3110_IPP_Test` cuando ya existe. Usa `ipp://NOMBRE-DE-RED:631/ipp/print` en una red de confianza. La conexión no está cifrada. El instalador conserva las colas existentes de USB, IPP Everywhere y Gutenprint por el puerto 9100. Puedes volver a seleccionarlas en Impresoras y escáneres.
 
-La cola local privada `Canon_Studio_G3110` envía la salida de Gutenprint 5.3.5 a la Canon por el servicio de impresión directa anunciado en Bonjour, en `socket://NOMBRE-DE-LA-CANON.local:9100`. La app no necesita estar abierta. El transporte directo no cifra el trabajo. Utilízalo en tu red local de confianza.
+## Prueba realizada
 
-El archivo PPD personalizado deriva de la descripción instalada de la PIXMA G3010. Conserva los identificadores, comandos, filtro original y licencia de Gutenprint. Traduce las opciones de papel, elimina la declaración de catálogos de idioma ausentes y omite tres tamaños de sobre apaisados con dimensiones rechazadas por cupstestppd. Las etiquetas de tamaño heredadas generan avisos de nomenclatura. CUPS ha anunciado la futura retirada del soporte de controladores PPD.
+En una PIXMA G3110, Gutenprint por el puerto 9100 hizo una pausa antes de terminar la última hoja. Al enviar la misma página de texto por IPP con el mismo filtro, la impresión fue continua. Se probó físicamente papel normal tamaño carta. Los tiempos de la cola y la salida física de la hoja pueden diferir.
 
-## Mantenimiento
+## Verificación sin imprimir
 
-- `python3 generar.py` regenera y valida el PPD a partir de Gutenprint 5.3.5 instalado en este Mac.
-- `python3 verificar.py /etc/cups/ppd/Canon_Studio_G3110.ppd` convierte el PDF de prueba con los 16 tipos, sin imprimir. El filtro puede compartir ajustes entre papeles. La prueba física queda pendiente.
-- `./instalar.sh` vuelve a crear la cola solo si falta, sin cambiar el destino predeterminado. Usa el equipo indicado en `printer.local`.
-- Para quitar únicamente esta cola, selecciona **Canon G3110 Wi-Fi · Papeles** en Configuración del Sistema → Impresoras y escáneres y elige Eliminar impresora. Verifica antes que no tenga trabajos pendientes.
+Desde la raíz, ejecuta `python3 Driver/generar.py` y después `python3 Driver/verificar.py`. La segunda orden convierte una página de prueba para cada tipo de papel en memoria. Opcionalmente acepta la ruta a un PPD instalado. Varios papeles pueden compartir ajustes internos.
+
+El PPD se genera a partir de la PIXMA G3010 de Gutenprint. Conserva su licencia y su filtro, traduce los tipos de papel y omite tres tamaños de sobre apaisados rechazados por cupstestppd. CUPS advierte que el soporte de controladores PPD se retirará en versiones futuras.
