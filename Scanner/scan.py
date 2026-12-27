@@ -93,7 +93,7 @@ def a4_params(dpi, grayscale=False):
 
 class Scanner:
     def __init__(self):
-        ip = socket.gethostbyname(Path(__file__).with_name("printer.local").read_text().splitlines()[0].strip())
+        ip = socket.gethostbyname((Path.home() / "Library/Application Support/CanonStudioDev/printer.local").read_text().splitlines()[0].strip())
         self.conn = http.client.HTTPConnection(ip, 80, timeout=22)
         self.job = self.session = False
 

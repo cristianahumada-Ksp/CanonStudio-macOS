@@ -5,8 +5,8 @@
 <key>CFBundleName</key><string>Canon AirScan</string>
 <key>CFBundleIconFile</key><string>Studio</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>0.6.0</string>
+<key>CFBundleVersion</key><string>6</string>
 <key>LSUIElement</key><true/>
 <key>NSLocalNetworkUsageDescription</key><string>Conectar el escáner Wi-Fi Canon a las aplicaciones de este Mac.</string>
 <key>NSBonjourServices</key><array><string>_uscan._tcp</string></array>

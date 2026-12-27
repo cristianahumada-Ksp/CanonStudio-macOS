@@ -2,18 +2,18 @@ import Foundation
 
 let queue = "Canon_G3010_series"
 let wifiQueue = "Canon_G3110_WiFi"
-private let printerSettings: [String] = {
-    let file = Bundle.main.url(forResource:"printer",withExtension:"local") ?? URL(fileURLWithPath:"printer.local")
-    guard let text = try? String(contentsOf:file,encoding:.utf8) else {return []}
+let printerFile = Records.url.deletingLastPathComponent().appendingPathComponent("printer.local")
+private var printerSettings: [String] {
+    guard let text = try? String(contentsOf:printerFile,encoding:.utf8) else {return []}
     let lines = text.split(whereSeparator:{$0.isWhitespace}).map(String.init)
-    guard lines.count == 2,lines[0].range(of:"^[a-zA-Z0-9.-]+$",options:.regularExpression) != nil,UUID(uuidString:lines[1]) != nil else {return []}
+    guard lines.count == 2, validHost(lines[0]), UUID(uuidString:lines[1]) != nil else {return []}
     return lines
-}()
-let wifiHost = printerSettings.first ?? "unconfigured.invalid"
-let wifiURI = "ipp://"+wifiHost+":631/ipp/print"
+}
+var wifiHost:String {printerSettings.first ?? "unconfigured.invalid"}
+var wifiURI:String {"ipp://"+wifiHost+":631/ipp/print"}
 let wifiPapers = ["Stationery":"Normal","Photographic":"Fotográfico","Envelope":"Sobre"]
 let wifiSizes = ["Letter":"Carta","Legal":"Legal","A4":"A4","A5":"A5","B5":"B5","4x6":"10 × 15 cm (4 × 6″)","5x7":"13 × 18 cm (5 × 7″)","8x10":"20 × 25 cm (8 × 10″)","EnvDL":"Sobre DL","Env10":"Sobre n.º 10","5x5":"13 × 13 cm (5 × 5″)","Postcard":"Postal 100 × 148 mm"]
-let uuid = printerSettings.last?.lowercased() ?? ""
+var uuid:String {printerSettings.last?.lowercased() ?? ""}
 let colors = ["Negro","Cian","Magenta","Amarillo"]
 let papers = ["Plain":"Normal","PhotoPlusGloss2":"Fotográfico brillante II","PhotoProLuster":"Pro Luster","PhotoProSemiGloss":"Semibrillante","GlossyPaperStandard":"Brillante estándar","PhotopaperMatte":"Fotográfico mate","Coated":"Alta resolución","TShirt":"Transferencia textil","Envelope":"Sobre","PhotopaperOther":"Otro fotográfico"]
 let sizes = ["Letter":"Carta","Legal":"Legal","A4":"A4","A5":"A5","A6":"A6","w288h432":"10 × 15 cm (4 × 6″)","w360h504":"13 × 18 cm (5 × 7″)","c8x10":"20 × 25 cm (8 × 10″)","DL":"Sobre DL","COM10":"Sobre n.º 10","Oficio":"Oficio"]
@@ -141,7 +141,7 @@ struct Status:Sendable {
         s.wifiInstalled = wifi.ok && wifi.text.hasSuffix(wifiURI)
         if s.wifiInstalled {s.wifiJobs = pending(wifiQueue)}
         s.state = "Sin conexión Wi-Fi"
-        guard !uuid.isEmpty else {s.state = "Configura printer.local"; return s}
+        guard !uuid.isEmpty else {s.state = "Conecta tu impresora"; return s}
         for h in [wifiHost] {
             let r = run("/usr/bin/ipptool",["-T","4","-tv","ipp://"+h+":631/ipp/print","/usr/share/cups/ipptool/get-printer-attributes.test"])
             guard r.text.lowercased().contains("urn:uuid:"+uuid) else {continue}
@@ -157,4 +157,40 @@ struct Status:Sendable {
         s.checked = Date()
         return s
     }
+}
+
+func validHost(_ host:String) -> Bool {
+    !host.isEmpty && host.count <= 253 && host.split(separator:".",omittingEmptySubsequences:false).allSatisfy {
+        !$0.isEmpty && $0.count <= 63 && !$0.hasPrefix("-") && !$0.hasSuffix("-") &&
+        $0.range(of:"^[a-zA-Z0-9-]+$",options:.regularExpression) != nil
+    }
+}
+
+func configurePrinter(_ input:String, createQueue:Bool, file:URL = printerFile) -> ResultText {
+    func fail(_ text:String) -> ResultText { ResultText(ok:false,text:text) }
+    var host = input.trimmingCharacters(in:.whitespacesAndNewlines)
+    if host.hasSuffix(".") {host.removeLast()}
+    guard validHost(host) else {return fail("Revisa el nombre o la dirección IP.")}
+    let uri = "ipp://"+host+":631/ipp/print"
+    let info = run("/usr/bin/ipptool",["-T","5","-tv",uri,"/usr/share/cups/ipptool/get-printer-attributes.test"])
+    let attributes = info.text.components(separatedBy:"\n").map{$0.trimmingCharacters(in:.whitespaces)}
+    guard info.ok, attributes.contains(where:{$0.hasPrefix("printer-make-and-model (") && $0.localizedCaseInsensitiveContains("Canon") && ($0.contains("G3010") || $0.contains("G3110"))}),
+          let line = attributes.first(where:{$0.hasPrefix("printer-uuid (")}),
+          let id = UUID(uuidString:line.components(separatedBy:"urn:uuid:").last ?? "") else {
+        return fail("No se pudo verificar una Canon G3010/G3110. Comprueba el nombre y el acceso a la red local.")
+    }
+    if createQueue {
+        let existing = run("/usr/bin/lpstat",["-v",wifiQueue])
+        if existing.ok {
+            guard existing.text.hasSuffix(uri) else {return fail("La cola Canon_G3110_WiFi usa otra dirección. Revisa Impresoras y escáneres o desmarca la opción para usar solo el escáner.")}
+        } else {
+            let added = run("/usr/sbin/lpadmin",["-p",wifiQueue,"-D","Canon G3110 Wi-Fi","-v",uri,"-m","everywhere","-o","printer-is-shared=false","-E"])
+            guard added.ok else {return fail("No se pudo añadir la cola. "+added.text)}
+        }
+    }
+    do {
+        try FileManager.default.createDirectory(at:file.deletingLastPathComponent(),withIntermediateDirectories:true)
+        try (host+"\n"+id.uuidString.lowercased()+"\n").write(to:file,atomically:true,encoding:.utf8)
+        return ResultText(ok:true,text:"")
+    } catch {return fail(error.localizedDescription)}
 }

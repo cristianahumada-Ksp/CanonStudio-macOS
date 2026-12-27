@@ -1,7 +1,9 @@
 #!/bin/zsh
 set -eu
 cd "${0:A:h}"
-read -r printer_host < printer.local
+config="$HOME/Library/Application Support/CanonStudioDev/printer.local"
+[[ -r "$config" ]] || config=printer.local
+read -r printer_host < "$config"
 [[ -n "$printer_host" && "$printer_host" != *[^A-Za-z0-9.-]* ]] || exit 1
 check_media() {
  ipptool -T 5 -tv -d media="$1" -d paper="$2" -d mode="$3" -d quality="$4" ipp://${printer_host}:631/ipp/print ValidateWiFi.test

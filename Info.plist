@@ -5,7 +5,7 @@
 <key>CFBundleName</key><string>Canon Studio</string>
 <key>CFBundleIconFile</key><string>Studio</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.5</string>
-<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>0.6.0</string>
+<key>CFBundleVersion</key><string>6</string>
 <key>NSLocalNetworkUsageDescription</key><string>Imprimir, escanear y consultar el estado de tu Canon G3110 por Wi-Fi.</string>
 </dict></plist>

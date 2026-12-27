@@ -14,6 +14,7 @@ extension View {
             .overlay(RoundedRectangle(cornerRadius:16).stroke(.black.opacity(0.07)))
     }
 }
+#if !GALLERY
 @main struct Studio: App {
     var body: some Scene {
         Window("Canon Studio",id:"studio") {
@@ -21,7 +22,9 @@ extension View {
         }.defaultSize(width:990,height:740).windowResizability(.contentMinSize)
     }
 }
+#endif
 struct Home:View {
+    @LocalState var setup = false
     @StateObject var scanner = ScanModel()
     @LocalState var page = 0
     @LocalState var data = Records()
@@ -98,6 +101,10 @@ struct Home:View {
                     Spacer()
                     if refreshing {ProgressView().controlSize(.small)}
                     if let d = status.checked {Text(d,style:.time).foregroundStyle(.secondary)}
+                    if page == 0 {
+                        Button {setup = true} label:{Label("Conectar",systemImage:"wifi")}
+                            .disabled(refreshing || scanner.busy || busy)
+                    }
                     Button {refresh()} label:{Label("Actualizar",systemImage:"arrow.clockwise")}.disabled(refreshing)
                 }.padding(26)
                 ScrollView {
@@ -115,9 +122,17 @@ struct Home:View {
             }.background(Color(red:0.953,green:0.964,blue:0.969))
         }
         .onAppear {
+            #if GALLERY
+            status = Status(state:"Lista para imprimir",host:wifiHost,usb:true,wifiInstalled:true,accepting:true,checked:Date())
+            data.entries = [Entry(levels:[65,80,45,70],refill:[])]
+            #else
+            setup = uuid.isEmpty
             do {data = try Records.read()} catch {locked = true;message = "No se pudo abrir registro.json. "+error.localizedDescription}
             refresh()
-        }.onReceive(timer){_ in refresh()}
+            #endif
+        }
+        .sheet(isPresented:$setup){ PrinterSetup { refresh() } }
+        .onReceive(timer){_ in refresh()}
         .sheet(isPresented:$editor){InkEditor(initial:data.levels){entry in
             var updated = data; updated.entries.insert(entry,at:0);save(updated)
         }}

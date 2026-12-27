@@ -1,11 +1,13 @@
 #!/bin/zsh
 set -eu
 cd "${0:A:h}"
-if [[ ! -r ../printer.local ]]; then
-  echo "Configura printer.local según el README antes de instalar." >&2
+config="$HOME/Library/Application Support/CanonStudioDev/printer.local"
+[[ -r "$config" ]] || config=../printer.local
+if [[ ! -r "$config" ]]; then
+  echo "Abre Canon Studio y usa Resumen → Conectar antes de instalar." >&2
   exit 1
 fi
-read -r printer_host < ../printer.local
+read -r printer_host < "$config"
 [[ -n "$printer_host" && "$printer_host" != *[^A-Za-z0-9.-]* && "$printer_host" != canon.example.local ]] || exit 1
 case "${1:-}" in
   "") ;;

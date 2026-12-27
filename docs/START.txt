@@ -1,0 +1,23 @@
+CANON STUDIO 0.6.0     •     macOS 14+     •     Apple Silicon
+
+ESPAÑOL
+1. Mueve la carpeta completa a Aplicaciones. Mantén juntas las dos apps.
+2. Abre Canon Studio y permite el acceso a la red local.
+3. En Resumen → Conectar indica el nombre de red o la IPv4 de la Canon.
+   Marca la opción para crear la cola si quieres imprimir desde la app.
+4. Pulsa Verificar y guardar. Para escanear necesitas /usr/bin/python3.
+   Si falta, instala las herramientas de Apple con xcode-select --install.
+La firma es local. Apple no ha notarizado esta versión. Si macOS bloquea
+la apertura, consulta la guía para compilar desde el código fuente.
+https://github.com/cristianahumada-Ksp/CanonStudio-macOS/tree/v0.6.0
+
+ENGLISH
+1. Move this folder to Applications. Keep both apps together.
+2. Open Canon Studio and allow local network access.
+3. In Resumen → Conectar, enter the printer’s hostname or IPv4 address.
+   Check the queue option to enable printing from the app.
+4. Click Verificar y guardar. Scanning requires /usr/bin/python3.
+   If missing, run xcode-select --install to get Apple's Command Line Tools.
+This build is ad hoc signed and has no Apple notarization. If macOS blocks
+it, see the build instructions in the English guide.
+https://github.com/cristianahumada-Ksp/CanonStudio-macOS/blob/v0.6.0/README.en.md

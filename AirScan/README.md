@@ -11,7 +11,7 @@ El icono del escáner en la barra de menús indica el estado. Puedes cerrar Cano
 
 El puente usa Bonjour local y recibe solicitudes eSCL en 127.0.0.1. Mientras esté activo, otras aplicaciones de este Mac pueden iniciar capturas sin confirmación adicional. Retira los originales al terminar. La conexión del Mac a la impresora usa CHMP por HTTP. Utiliza una red de confianza.
 
-La captura se procesa en memoria y se entrega a la aplicación como JPEG. Esa aplicación controla el guardado y la conversión a otros formatos. Se admite un original en el cristal por solicitud. El resumen a 75 ppp se reduce desde 150 ppp. Las opciones de captura incluyen 150, 300 y 600 ppp. La comprobación física desde Captura de Imagen cubrió el resumen a 75 ppp.
+La captura se procesa en memoria y se entrega a la aplicación como JPEG. Esa aplicación controla el guardado y la conversión a otros formatos. Se admite un original en el cristal por solicitud. El resumen a 75 ppp se reduce desde 150 ppp. Las opciones de captura incluyen 150, 300 y 600 ppp. Se probó el resumen a 75 ppp en Captura de Imagen y un PDF en Carta a 300 ppp en Vista Previa. En esa prueba el ancho quedó dos píxeles por debajo del tamaño nominal.
 
 ## Pruebas sin impresora
 

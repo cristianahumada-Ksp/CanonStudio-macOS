@@ -4,7 +4,7 @@ Esta cola combina los 16 tipos de papel de Gutenprint 5.3.5 con la conexión IPP
 
 ## Instalación
 
-1. Instala Gutenprint 5.3.5 y configura `printer.local` en la raíz según la [guía del proyecto](../README.md).
+1. Instala Gutenprint 5.3.5 y conecta la impresora en **Resumen → Conectar** según la [guía del proyecto](../README.md).
 2. Desde la raíz, ejecuta `zsh Driver/instalar.sh`. Para elegir esta cola como predeterminada del Mac y de tu usuario, ejecuta `zsh Driver/instalar.sh --predeterminada`. macOS puede solicitar permisos de administración.
 3. En la aplicación donde quieras imprimir pulsa ⌘P y elige **Canon G3110 Wi-Fi · Papeles IPP**. Selecciona el tamaño y abre **Opciones → Características → General → Tipo de papel**. Guarda una preconfiguración si utilizas ese papel a menudo.
 
